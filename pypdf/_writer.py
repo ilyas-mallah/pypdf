@@ -1115,15 +1115,14 @@ class PdfWriter(PdfDocCommon):
         xobject_name = NameObject(f"/Fm_{object_name}")._sanitize()
         if "/XObject" not in pg_res:
             pg_res[NameObject("/XObject")] = DictionaryObject()
-        pg_xo_res  = cast(DictionaryObject, pg_res["/XObject"])
-        if xobject_name not in pg_xo_res:
-            pg_xo_res[xobject_name] = xobject_ref
-        else:
-            logger_warning(
-                "XObject %(xobject_name)r already added to page resources. This might be an issue.",
-                source=__name__,
-                xobject_name=xobject_name,
-            )
+        pg_xo_res = cast(DictionaryObject, pg_res["/XObject"])
+        # Widgets of one radio group share a field name but can draw different appearances.
+        base_name = xobject_name
+        index = 0
+        while xobject_name in pg_xo_res and pg_xo_res.raw_get(xobject_name) != xobject_ref:
+            xobject_name = NameObject(f"{base_name}-{index}")
+            index += 1
+        pg_xo_res[xobject_name] = xobject_ref
         xobject_cm = Transformation().translate(x_offset, y_offset)
         xobject_drawing_commands = f"q\n{xobject_cm._to_cm()}\n{xobject_name} Do\nQ".encode()
         self._merge_content_stream_to_page(page, xobject_drawing_commands)

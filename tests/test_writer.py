@@ -2769,6 +2769,20 @@ def test_update_form_fields__flatten_only_keeps_btn_value():
     assert flds["RadioGroup1"]["/Kids"][1].get_object()["/AS"] == "/2"
 
 
+def test_flatten_radio_buttons_uses_each_widget_appearance() -> None:
+    writer = PdfWriter(clone_from=RESOURCE_ROOT / "FormTestFromOo.pdf")
+    page = writer.pages[0]
+    writer.update_page_form_field_values(page, {"RadioGroup1": "/2"}, auto_regenerate=False, flatten=True)
+
+    widgets = [kid.get_object() for kid in writer.get_fields()["RadioGroup1"]["/Kids"]]
+    expected = [widget["/AP"]["/N"][widget["/AS"]] for widget in widgets]
+    writer.remove_annotations(subtypes="/Widget")
+    xobjects = page["/Resources"]["/XObject"]
+    drawn = [xobjects[args[0]] for args, op in page.get_contents().operations if op == b"Do"]
+    assert len(drawn) == 3
+    assert all(actual is wanted for actual, wanted in zip(drawn, expected, strict=True))
+
+
 def test_add_apstream_object():
     writer = PdfWriter()
     page = writer.add_blank_page(1000, 1000)
