@@ -940,6 +940,13 @@ def test_text_stream_appearance_highlights_selected_options() -> None:
     assert b" re\n" not in data.split(b"BT\n", 1)[1]
 
 
+def test_list_box_highlights_only_the_exact_option() -> None:
+    layout = BaseStreamConfig(rectangle=RectangleObject((0, 0, 200, 50)))
+    appearance = TextStreamAppearance(layout, "L\nXL", selection=["XL"], font_name="/Helv", font_size=12)
+    highlights = appearance.get_data().split(b"W\nn\n")[1].split(b"BT\n")[0]
+    assert highlights == b"1 5.82 198.0 14 re\n0.5 0.5 0.5 rg\nf\n"
+
+
 def test_scale_text__multiline_descenders_stay_inside_field() -> None:
     """
     Auto-sized multiline text keeps the descenders of the last line inside the field.

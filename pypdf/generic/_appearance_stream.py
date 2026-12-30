@@ -437,9 +437,9 @@ class TextStreamAppearance(BaseStreamAppearance):
         ap_stream = bytearray(f"BT\n{default_appearance}\n".encode())
         current_x_pos: float = 0  # Initial virtual position within the text object.
 
-        selection_glyphs = _unicode_to_glyph_id("".join(selection), reverse_cmap) if selection else ""
+        selected_options = set(selection or [])
         for line_number, (line_width, original_text, line) in enumerate(lines):
-            if selection_glyphs and line in selection_glyphs:
+            if original_text in selected_options:
                 highlights += (
                     f"1 {round(y_offset - (line_number * font_size * leading_factor) - 1, 3)} "
                     f"{rectangle.width - 2} {font_size + 2} re\n"
